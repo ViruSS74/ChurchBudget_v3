@@ -6,6 +6,7 @@ namespace ChurchBudget_v3_WPF.Reports
     {
         public string OrganizationName { get; set; }
         public string OrderNumber { get; set; }
+        public string OrderType { get; set; } // "ПКО" или "РКО"
         public DateTime OrderDate { get; set; }
         public string FromPersonGenitive { get; set; }
         public string Basis { get; set; }

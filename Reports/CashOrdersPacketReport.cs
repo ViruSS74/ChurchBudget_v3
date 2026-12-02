@@ -33,13 +33,13 @@ namespace ChurchBudget_v3_WPF.Reports
                         if (i > 0)
                             col.Item().PageBreak(); // Каждый ордер строго на новой странице пакета
 
+                        // В методе Compose внутри цикла for:
                         var order = _orders[i];
-
-                        if (order.PassportInfo == null) // Признак ПКО (у него нет паспорта в модели)
+                        if (order.OrderType == "ПКО" || string.IsNullOrEmpty(order.OrderType) && string.IsNullOrEmpty(order.PassportInfo))
                         {
                             ComposeSinglePko(col, order);
                         }
-                        else // Признак РКО
+                        else
                         {
                             ComposeSingleRko(col, order);
                         }
@@ -52,7 +52,7 @@ namespace ChurchBudget_v3_WPF.Reports
         {
             mainCol.Item().Row(row =>
             {
-                // Слева: Ордер
+                // Слева: Приходный кассовый ордер
                 row.RelativeItem(1.4f).PaddingRight(15).Column(col =>
                 {
                     col.Item().Text($"ПРИХОДНЫЙ КАССОВЫЙ ОРДЕР № {model.OrderNumber}").Bold().FontSize(12);
@@ -72,19 +72,35 @@ namespace ChurchBudget_v3_WPF.Reports
                         table.Cell().Border(1).Padding(5).AlignRight().Text(model.Amount.ToString("F2") + " ").Bold();
                     });
                     col.Item().PaddingTop(10).Row(r => { r.ConstantItem(75).Text("Принято от: "); r.RelativeItem().BorderBottom(1).Text($" {model.FromPersonGenitive}").Bold(); });
+                    col.Item().PaddingLeft(75).Text("(фамилия, собственное имя и отчество)").FontSize(7).Italic();
                     col.Item().PaddingTop(8).Row(r => { r.ConstantItem(75).Text("Основание: "); r.RelativeItem().BorderBottom(1).Text($" {model.Basis}"); });
+                    col.Item().PaddingTop(8).Row(r =>
+                    {
+                        r.ConstantItem(65).Text("Ставка НДС");
+                        r.ConstantItem(25).BorderBottom(1f).AlignCenter().Text("—");
+                        r.ConstantItem(25).Text(" % ");
+                        r.ConstantItem(65).Text("Сумма НДС");
+                        r.RelativeItem().BorderBottom(1f).AlignCenter().Text("—");
+                        r.ConstantItem(55).Text(" руб. — коп.");
+                    });
                     col.Item().PaddingTop(8).Row(r => { r.ConstantItem(90).Text("Сумма с НДС: "); r.RelativeItem().BorderBottom(1).Text($" {model.AmountInWords}").Bold(); });
+                    col.Item().PaddingLeft(90).Text("(прописью)").FontSize(7).Italic();
+                    col.Item().PaddingTop(5).Row(r =>
+                    {
+                        r.ConstantItem(25).Text(" ");
+                        r.ConstantItem(70).BorderBottom(1).AlignCenter().Text(model.Amount.ToString("F2")).Bold();
+                        r.ConstantItem(90).Text(" руб. коп.");
+                    });
+                    col.Item().PaddingLeft(45).Text("(цифрами)").FontSize(7).Italic();
                     col.Item().PaddingTop(8).Row(r => { r.ConstantItem(75).Text("Приложение: "); r.RelativeItem().BorderBottom(1).Text($" {model.Appendix}"); });
                     col.Item().PaddingTop(20).Row(r => { r.ConstantItem(110).Text("Настоятель храма "); r.RelativeItem().BorderBottom(1).Text(""); r.ConstantItem(100).AlignRight().Text($"/{model.RectorName}/"); });
                     col.Item().PaddingTop(6).Row(r => { r.ConstantItem(140).Text("Получил казначей прихода "); r.RelativeItem().BorderBottom(1).Text(""); r.ConstantItem(100).AlignRight().Text($"/{model.TreasurerName}/"); });
                 });
-
                 // По центру: Линия отрыва
                 row.ConstantItem(15).ExtendVertical().AlignCenter().Column(c =>
                 {
                     for (int i = 0; i < 24; i++) c.Item().AlignCenter().Text("¦").FontSize(10).FontColor(Colors.Grey.Darken2);
                 });
-
                 // Справа: Квитанция
                 row.RelativeItem(1f).PaddingLeft(15).Column(col =>
                 {
@@ -100,9 +116,25 @@ namespace ChurchBudget_v3_WPF.Reports
                     });
                     col.Item().PaddingTop(15).Row(r => { r.ConstantItem(70).Text("Принято от: "); r.RelativeItem().BorderBottom(1).Text($" {model.FromPersonGenitive}").Bold(); });
                     col.Item().PaddingTop(10).Row(r => { r.ConstantItem(70).Text("Основание: "); r.RelativeItem().BorderBottom(1).Text($" {model.Basis}"); });
+                    col.Item().PaddingTop(10).Row(r =>
+                    {
+                        r.ConstantItem(65).Text("Ставка НДС");
+                        r.ConstantItem(25).BorderBottom(1f).AlignCenter().Text("—");
+                        r.ConstantItem(20).Text(" %");
+                        r.ConstantItem(65).Text(" Сумма НДС");
+                        r.RelativeItem().BorderBottom(1f).AlignCenter().Text("—");
+                        r.ConstantItem(55).Text(" руб. — коп.");
+                    });
                     col.Item().PaddingTop(10).Row(r => { r.ConstantItem(85).Text("Сумма с НДС: "); r.RelativeItem().BorderBottom(1).Text($" {model.AmountInWords}").Bold().FontSize(9); });
+                    col.Item().PaddingLeft(85).Text("(прописью)").FontSize(7).Italic();
+                    col.Item().PaddingTop(5).Row(r =>
+                    {
+                        r.ConstantItem(70).BorderBottom(1).AlignCenter().Text(model.Amount.ToString("F2")).Bold();
+                        r.ConstantItem(50).Text(" руб. коп.");
+                    });
                     col.Item().PaddingTop(20).Row(r => { r.ConstantItem(100).Text("Настоятель храма "); r.RelativeItem().BorderBottom(1).Text(""); r.ConstantItem(90).AlignRight().Text($"/{model.RectorName}/").FontSize(9); });
                     col.Item().PaddingTop(6).Row(r => { r.ConstantItem(100).Text("Получил кассир "); r.RelativeItem().BorderBottom(1).Text(""); r.ConstantItem(90).AlignRight().Text($"/{model.TreasurerName}/").FontSize(9); });
+                    col.Item().PaddingTop(10).Text("М.П.").FontSize(9);
                 });
             });
         }

@@ -244,11 +244,11 @@ namespace ChurchBudget_v3_WPF.Views
 
                                         orderList.Add(new CashOrderInDataModel
                                         {
+                                            OrderType = orderFilter, // <--- ДОБАВИТЬ ЭТУ СТРОЧКУ ("ПКО" или "РКО")
                                             OrganizationName = dbOrgName,
                                             OrderNumber = reader["order_number"].ToString().Replace("ПКО-", "").Replace("РКО-", ""),
                                             OrderDate = docDate,
                                             Amount = Convert.ToDecimal(reader["amount"]),
-                                            // Для ПКО при пустом поле ставим казначея, для РКО оставляем пустым, если получатель не указан
                                             FromPersonGenitive = (orderFilter == "ПКО" && string.IsNullOrEmpty(person)) ? currentTreasurer : person,
                                             Basis = reader["base"] != DBNull.Value ? reader["base"].ToString() : "Хозяйственные нужды",
                                             Appendix = reader["appendix"] != DBNull.Value ? reader["appendix"].ToString() : "—",
